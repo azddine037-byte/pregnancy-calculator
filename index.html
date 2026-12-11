@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#b4436c">
+<meta name="description" content="حاسبة الحمل: تقدير موعد الولادة من آخر دورة شهرية أو تاريخ التلقيح أو السونار، مع عمر الحمل بالأسابيع والأيام والثلث والمحطات. تعمل دون إنترنت.">
+<title>حاسبة الحمل — موعد الولادة</title>
+<style>
+:root{
+  --bg:#fbf6f8; --card:#ffffff; --ink:#2a2230; --muted:#726a79; --line:#eee3e8;
+  --primary:#b4436c; --primary-dark:#8f2f53; --accent:#2f8f83;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.6;
+  font-family:"Segoe UI",system-ui,-apple-system,"Noto Sans Arabic","Noto Naskh Arabic",Tahoma,Arial,sans-serif;
+  padding:16px 14px 30px;
+}
+.app{max-width:480px;margin:0 auto}
+header{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.logo{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#d76b93,#8f2f53);display:grid;place-items:center;flex:0 0 auto;color:#fff}
+h1{font-size:19px;margin:0;line-height:1.25}
+.tagline{font-size:12.5px;color:var(--muted);margin:2px 0 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:0 1px 2px rgba(60,20,40,.04)}
+.tabs{display:flex;gap:6px;background:#f6eef2;border-radius:12px;padding:4px;margin-bottom:6px}
+.tab{flex:1;border:0;background:transparent;color:var(--muted);font:inherit;font-size:13px;font-weight:600;padding:9px 4px;border-radius:9px;cursor:pointer;white-space:nowrap;line-height:1.25}
+.tab.active{background:#fff;color:var(--primary);box-shadow:0 1px 3px rgba(60,20,40,.12)}
+label{display:block;font-size:13.5px;font-weight:600;margin:14px 0 6px}
+input{width:100%;font:inherit;font-size:16px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);min-height:48px}
+input:focus{outline:2px solid #e7c3d2;border-color:var(--primary)}
+.row{display:flex;gap:10px}
+.row>div{flex:1}
+.hint{font-size:12px;color:var(--muted);margin:6px 0 0}
+.btn{width:100%;margin-top:18px;border:0;border-radius:14px;background:linear-gradient(135deg,#c2507a,#8f2f53);color:#fff;font:inherit;font-weight:700;font-size:16.5px;padding:14px;cursor:pointer;box-shadow:0 6px 14px rgba(143,47,83,.22)}
+.btn:active{transform:translateY(1px)}
+.err{margin-top:12px;background:#fdecec;color:#a3262b;border:1px solid #f6cdcd;border-radius:12px;padding:10px 12px;font-size:13.5px}
+.results{margin-top:14px}
+.hero{background:linear-gradient(160deg,#fff3f7,#fde8ef);border:1px solid #f4d9e4;border-radius:18px;padding:16px}
+.hero .k{font-size:12.5px;color:var(--primary-dark);font-weight:700}
+.hero .v{font-size:23px;font-weight:800;margin-top:4px;line-height:1.3}
+.hero .s{font-size:12.5px;color:var(--muted);margin-top:6px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.tile{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px}
+.tile .k{font-size:12px;color:var(--muted);font-weight:600}
+.tile .v{font-size:16.5px;font-weight:800;margin-top:3px;line-height:1.35}
+.bar{height:10px;border-radius:999px;background:#f0e4ea;overflow:hidden;margin-top:14px}
+.bar>span{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#e08aa9,#b4436c);transition:width .35s ease}
+.barlegend{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-top:6px}
+h2{font-size:15px;margin:18px 0 8px}
+.ms{list-style:none;padding:0;margin:0;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.ms li{display:flex;gap:10px;padding:11px 12px;border-top:1px solid var(--line);align-items:flex-start}
+.ms li:first-child{border-top:0}
+.dot{width:9px;height:9px;border-radius:50%;background:#d9cdd4;margin-top:7px;flex:0 0 auto}
+li.done .dot{background:var(--accent)}
+li.now .dot{background:var(--primary);box-shadow:0 0 0 4px #f7dfe9}
+.ms .t{font-size:13.5px;font-weight:600}
+.ms .d{font-size:12.5px;color:var(--muted)}
+.ms .r{margin-inline-start:auto;font-size:12px;color:var(--muted);white-space:nowrap;padding-inline-start:8px}
+.disc{margin-top:16px;background:#fff;border:1px solid var(--line);border-inline-start:4px solid var(--accent);border-radius:14px;padding:12px 14px;font-size:12.8px;color:#4a4150}
+.disc b{display:block;margin-bottom:4px;color:var(--ink);font-size:13px}
+footer{margin-top:18px;text-align:center;font-size:11.5px;color:#9b929f}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.6-7-9.6A4.4 4.4 0 0 1 12 8a4.4 4.4 0 0 1 7 3.4C19 16.4 12 21 12 21z"/></svg>
+      </div>
+      <div>
+        <h1>حاسبة الحمل</h1>
+        <p class="tagline">موعد الولادة المتوقع وأسابيع الحمل</p>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <div class="tabs" role="tablist" aria-label="طريقة الحساب">
+        <button class="tab active" type="button" role="tab" aria-selected="true" data-method="lmp">آخر دورة</button>
+        <button class="tab" type="button" role="tab" aria-selected="false" data-method="conception">تاريخ التلقيح</button>
+        <button class="tab" type="button" role="tab" aria-selected="false" data-method="scan">السونار</button>
+      </div>
+
+      <div class="pane" data-pane="lmp">
+        <label for="lmpDate">أول يوم من آخر دورة شهرية</label>
+        <input type="date" id="lmpDate" autocomplete="off">
+        <label for="cycle">طول الدورة الشهرية (أيام)</label>
+        <input type="number" id="cycle" min="20" max="45" step="1" inputmode="numeric" value="28">
+        <p class="hint">من 20 إلى 45 يوماً. القيمة الافتراضية 28 يوماً.</p>
+      </div>
+
+      <div class="pane" data-pane="conception" hidden>
+        <label for="concDate">تاريخ التلقيح</label>
+        <input type="date" id="concDate" autocomplete="off">
+        <p class="hint">يوم التلقيح أو الإباضة إن كان معروفاً.</p>
+      </div>
+
+      <div class="pane" data-pane="scan" hidden>
+        <label for="scanDate">تاريخ إجراء السونار</label>
+        <input type="date" id="scanDate" autocomplete="off">
+        <label id="scanGaLabel">عمر الحمل في السونار</label>
+        <div class="row">
+          <div><input type="number" id="scanW" min="4" max="42" step="1" inputmode="numeric" placeholder="8" aria-label="الأسابيع"></div>
+          <div><input type="number" id="scanD" min="0" max="6" step="1" inputmode="numeric" placeholder="0" aria-label="الأيام"></div>
+        </div>
+        <p class="hint">الأسابيع والأيام التي قاسها السونار. مثال: 8 أسابيع ويومان.</p>
+      </div>
+
+      <div id="err" class="err" role="alert" hidden></div>
+      <button id="calc" class="btn" type="button">احسب</button>
+    </section>
+
+    <section id="results" class="results" aria-live="polite" hidden></section>
+
+    <section class="disc">
+      <b>تنبيه طبي</b>
+      <span>هذا التطبيق يقدم تقديراً فقط، وليس نصيحة طبية ولا بديلاً عن متابعة الطبيب أو القابلة. كل حمل يختلف عن غيره، وقد يعدّل الطبيب الموعد المتوقع بناءً على السونار وحالتك الصحية. عند وجود أي أعراض مقلقة، يرجى التواصل مع الطبيب فوراً.</span>
+    </section>
+
+    <footer>يعمل دون اتصال بالإنترنت. دون حساب ودون تتبع.</footer>
+  </main>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var DAY = 86400000;
+  var LS = "pregcalc.v3";
+
+  var MONTHS = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+  var WEEKDAYS = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+
+  var el = {
+    lmpDate: document.getElementById("lmpDate"),
+    cycle: document.getElementById("cycle"),
+    concDate: document.getElementById("concDate"),
+    scanDate: document.getElementById("scanDate"),
+    scanW: document.getElementById("scanW"),
+    scanD: document.getElementById("scanD"),
+    calc: document.getElementById("calc"),
+    err: document.getElementById("err"),
+    results: document.getElementById("results")
+  };
+
+  var state = { method: "lmp", edd: null };
+
+  /* ---------- التواريخ ---------- */
+  function todayNoon() {
+    var n = new Date();
+    return new Date(n.getFullYear(), n.getMonth(), n.getDate(), 12, 0, 0, 0);
+  }
+  function parseDate(v) {
+    if (!v || typeof v !== "string") return null;
+    var p = v.split("-");
+    if (p.length !== 3) return null;
+    var y = +p[0], m = +p[1], d = +p[2];
+    if (!y || !m || !d) return null;
+    var dt = new Date(y, m - 1, d, 12, 0, 0, 0);
+    if (dt.getFullYear() !== y || dt.getMonth() !== m - 1 || dt.getDate() !== d) return null;
+    return dt;
+  }
+  function addDays(dt, n) {
+    var d = new Date(dt.getTime());
+    d.setDate(d.getDate() + n);
+    return d;
+  }
+  function diffDays(a, b) {
+    return Math.round((b.getTime() - a.getTime()) / DAY);
+  }
+  function fmtDate(dt) {
+    return WEEKDAYS[dt.getDay()] + " " + dt.getDate() + " " + MONTHS[dt.getMonth()] + " " + dt.getFullYear();
+  }
+  function fmtShort(dt) {
+    return dt.getDate() + " " + MONTHS[dt.getMonth()] + " " + dt.getFullYear();
+  }
+
+  /* ---------- صياغة عربية ---------- */
+  function arDays(n) {
+    if (n === 1) return "يوم واحد";
+    if (n === 2) return "يومان";
+    if (n >= 3 && n <= 10) return n + " أيام";
+    return n + " يوماً";
+  }
+  function arWeeks(n) {
+    if (n === 1) return "أسبوع واحد";
+    if (n === 2) return "أسبوعان";
+    if (n >= 3 && n <= 10) return n + " أسابيع";
+    return n + " أسبوعاً";
+  }
+
+  /* ---------- واجهة ---------- */
+  function showError(msg) {
+    el.err.textContent = msg;
+    el.err.hidden = false;
+  }
+  function hideError() {
+    el.err.hidden = true;
+    el.err.textContent = "";
+  }
+  function setMethod(m) {
+    state.method = m;
+    var tabs = document.querySelectorAll(".tab");
+    for (var i = 0; i < tabs.length; i++) {
+      var on = tabs[i].getAttribute("data-method") === m;
+      tabs[i].classList.toggle("active", on);
+      tabs[i].setAttribute("aria-selected", on ? "true" : "false");
+    }
+    var panes = document.querySelectorAll(".pane");
+    for (var j = 0; j < panes.length; j++) {
+      panes[j].hidden = panes[j].getAttribute("data-pane") !== m;
+    }
+    hideError();
+    save();
+  }
+
+  /* ---------- الحساب ---------- */
+  function calculate() {
+    var today = todayNoon();
+    var edd = null;
+    hideError();
+
+    if (state.method === "lmp") {
+      var lmp = parseDate(el.lmpDate.value);
+      if (!lmp) { showError("يرجى إدخال تاريخ صحيح."); return; }
+      if (lmp > today) { showError("لا يمكن أن يكون التاريخ في المستقبل."); return; }
+      if (diffDays(lmp, today) > 320) { showError("التاريخ قديم جداً. يرجى التأكد من أول يوم من آخر دورة شهرية."); return; }
+      var cyc = parseInt(el.cycle.value, 10);
+      if (!cyc) cyc = 28;
+      if (cyc < 20 || cyc > 45) { showError("يجب أن يكون طول الدورة بين 20 و45 يوماً."); return; }
+      /* قاعدة نايغل: 280 يوماً من أول يوم في آخر دورة، مع تعديل طول الدورة */
+      edd = addDays(lmp, 280 + (cyc - 28));
+    } else if (state.method === "conception") {
+      var c = parseDate(el.concDate.value);
+      if (!c) { showError("يرجى إدخال تاريخ صحيح."); return; }
+      if (c > today) { showError("لا يمكن أن يكون التاريخ في المستقبل."); return; }
+      if (diffDays(c, today) > 300) { showError("التاريخ قديم جداً. يرجى التأكد من تاريخ التلقيح."); return; }
+      edd = addDays(c, 266);
+    } else {
+      var sd = parseDate(el.scanDate.value);
+      if (!sd) { showError("يرجى إدخال تاريخ صحيح."); return; }
+      if (sd > today) { showError("لا يمكن أن يكون التاريخ في المستقبل."); return; }
+      var w = parseInt(el.scanW.value, 10);
+      var d = parseInt(el.scanD.value, 10);
+      if (!d) d = 0;
+      if (isNaN(w) || d < 0 || d > 6) { showError("يجب أن يكون عمر الحمل في السونار بين 4 و42 أسبوعاً."); return; }
+      var ga = w * 7 + d;
+      if (ga < 28 || ga > 294) { showError("يجب أن يكون عمر الحمل في السونار بين 4 و42 أسبوعاً."); return; }
+      edd = addDays(sd, 280 - ga);
+    }
+
+    if (diffDays(today, edd) > 320) { showError("هذه البيانات غير متناسقة. يرجى مراجعة التواريخ."); return; }
+
+    state.edd = edd;
+    render(edd);
+    save();
+    if (el.results.scrollIntoView) {
+      el.results.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
+  function render(edd) {
+    var today = todayNoon();
+    var remain = diffDays(today, edd);
+    var gaDays = 280 - remain;
+    var w = Math.floor(gaDays / 7);
+    var d = gaDays - w * 7;
+    var tri = gaDays <= 97 ? "الأول" : (gaDays <= 195 ? "الثاني" : "الثالث");
+    var pct = Math.max(0, Math.min(100, (gaDays / 280) * 100));
+    var pctText = Math.round(pct) + "%";
+
+    var remainText;
+    if (remain > 0) {
+      remainText = arDays(remain);
+    } else if (remain === 0) {
+      remainText = "اليوم هو الموعد المتوقع";
+    } else {
+      remainText = "تجاوز الموعد بـ " + arDays(Math.abs(remain));
+    }
+
+    var methodLine = state.method === "lmp"
+      ? "طريقة الحساب: آخر دورة شهرية (دورة من " + (el.cycle.value || 28) + " يوماً)"
+      : (state.method === "conception" ? "طريقة الحساب: تاريخ التلقيح" : "طريقة الحساب: السونار");
+
+    var concDate = addDays(edd, -266);
+
+    var ms = [
+      { off: -183, t: "نهاية الثلث الأول", d: "13 أسبوعاً و6 أيام" },
+      { off: -154, offEnd: -126, t: "فترة فحص التشريح بالسونار", d: "من 18 إلى 22 أسبوعاً" },
+      { off: -84, t: "بداية الثلث الثالث", d: "28 أسبوعاً" },
+      { off: -21, t: "اكتمال نمو الجنين", d: "37 أسبوعاً" },
+      { off: 0, t: "موعد الولادة المتوقع", d: "40 أسبوعاً" },
+      { off: 14, t: "تجاوز الموعد", d: "42 أسبوعاً" }
+    ];
+
+    var html = "";
+    html += '<div class="hero">';
+    html += '<div class="k">موعد الولادة المتوقع</div>';
+    html += '<div class="v">' + fmtDate(edd) + "</div>";
+    html += '<div class="s">' + methodLine + "</div>";
+    html += "</div>";
+
+    html += '<div class="grid">';
+    html += '<div class="tile"><div class="k">عمر الحمل اليوم</div><div class="v">' + arWeeks(w) + " و" + arDays(d) + "</div></div>";
+    html += '<div class="tile"><div class="k">الثلث</div><div class="v">' + tri + "</div></div>";
+    html += '<div class="tile"><div class="k">المتبقي على الموعد</div><div class="v">' + remainText + "</div></div>";
+    html += '<div class="tile"><div class="k">تاريخ التلقيح التقديري</div><div class="v">' + fmtShort(concDate) + "</div></div>";
+    html += "</div>";
+
+    html += '<div class="bar" role="img" aria-label="تقدم الحمل ' + pctText + '"><span style="width:' + pct.toFixed(1) + '%"></span></div>';
+    html += '<div class="barlegend"><span>الأسبوع 0</span><span>تقدم الحمل ' + pctText + "</span><span>الأسبوع 40</span></div>";
+
+    html += '<h2>محطات الحمل</h2><ul class="ms">';
+    for (var i = 0; i < ms.length; i++) {
+      var m = ms[i];
+      var mDate = addDays(edd, m.off);
+      var rel = diffDays(today, mDate);
+      var cls = rel < 0 ? "done" : (rel === 0 ? "now" : "");
+      var right;
+      if (m.offEnd) {
+        var mEnd = addDays(edd, m.offEnd);
+        right = fmtShort(mDate) + " – " + fmtShort(mEnd);
+        if (today >= mDate && today <= mEnd) cls = "now";
+        else if (today > mEnd) cls = "done";
+      } else if (rel > 0) {
+        right = "بعد " + arDays(rel);
+      } else if (rel === 0) {
+        right = "اليوم";
+      } else {
+        right = "انقضى";
+      }
+      html += '<li class="' + cls + '"><span class="dot"></span><div><div class="t">' + m.t + '</div><div class="d">' + m.d + '</div></div><div class="r">' + right + "</div></li>";
+    }
+    html += "</ul>";
+
+    el.results.innerHTML = html;
+    el.results.hidden = false;
+  }
+
+  /* ---------- حفظ المدخلات على الجهاز فقط ---------- */
+  function save() {
+    try {
+      localStorage.setItem(LS, JSON.stringify({
+        method: state.method,
+        lmp: el.lmpDate.value,
+        cycle: el.cycle.value,
+        conc: el.concDate.value,
+        scanDate: el.scanDate.value,
+        scanW: el.scanW.value,
+        scanD: el.scanD.value
+      }));
+    } catch (e) { /* التخزين قد يكون معطلاً، والتطبيق يعمل بدونه */ }
+  }
+  function load() {
+    var raw;
+    try { raw = localStorage.getItem(LS); } catch (e) { return; }
+    if (!raw) return;
+    var v;
+    try { v = JSON.parse(raw); } catch (e) { return; }
+    if (v.lmp) el.lmpDate.value = v.lmp;
+    if (v.cycle) el.cycle.value = v.cycle;
+    if (v.conc) el.concDate.value = v.conc;
+    if (v.scanDate) el.scanDate.value = v.scanDate;
+    if (v.scanW) el.scanW.value = v.scanW;
+    if (v.scanD) el.scanD.value = v.scanD;
+    if (v.method) setMethod(v.method);
+    if (v.method && ((v.method === "lmp" && v.lmp) || (v.method === "conception" && v.conc) || (v.method === "scan" && v.scanDate && v.scanW))) {
+      calculate();
+    }
+  }
+
+  /* ---------- الأحداث ---------- */
+  var tabs = document.querySelectorAll(".tab");
+  for (var t = 0; t < tabs.length; t++) {
+    tabs[t].addEventListener("click", function () {
+      setMethod(this.getAttribute("data-method"));
+    });
+  }
+  el.calc.addEventListener("click", calculate);
+  var inputs = [el.lmpDate, el.cycle, el.concDate, el.scanDate, el.scanW, el.scanD];
+  for (var k = 0; k < inputs.length; k++) {
+    inputs[k].addEventListener("change", function () {
+      if (state.edd) calculate();
+    });
+  }
+
+  setMethod("lmp");
+  load();
+})();
+</script>
+
+<!-- ============================================================
+     موضع إعلان AdMob
+     الإعلان النصفي (banner) يضيفه AppCreator 24 عند بناء APK، حيث
+     يطلب معرّف التطبيق ومعرّف وحدة الإعلان. هذا الملف لا يقوم بأي
+     طلب شبكة.
+     معرّف وحدتك:      ca-app-pub-XXXXXXXXXXXXXXXX/YYYYYYYYYY
+     معرّف تجريبي:      ca-app-pub-3940256099942544/6300978111
+     إذا أردت مساحة إعلان داخل الصفحة، ضع الكود داخل العنصر أدناه.
+     ============================================================ -->
+<div id="admob-banner" style="max-width:480px;margin:16px auto 0;display:none"></div>
+</body>
+</html>
