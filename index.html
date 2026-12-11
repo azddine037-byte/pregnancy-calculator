@@ -198,6 +198,10 @@ footer{margin-top:18px;text-align:center;font-size:11.5px;color:#9b929f}
   function showError(msg) {
     el.err.textContent = msg;
     el.err.hidden = false;
+    /* لا نُبقي نتيجة قديمة مع رسالة خطأ */
+    el.results.hidden = true;
+    el.results.innerHTML = "";
+    state.edd = null;
   }
   function hideError() {
     el.err.hidden = true;
