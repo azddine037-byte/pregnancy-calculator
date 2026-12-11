@@ -44,6 +44,7 @@ input:focus{outline:2px solid #e7c3d2;border-color:var(--primary)}
 .hero .s{font-size:12.5px;color:var(--muted);margin-top:6px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
 .tile{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px}
+.tile.wide{grid-column:1 / -1}
 .tile .k{font-size:12px;color:var(--muted);font-weight:600}
 .tile .v{font-size:16.5px;font-weight:800;margin-top:3px;line-height:1.35}
 .bar{height:10px;border-radius:999px;background:#f0e4ea;overflow:hidden;margin-top:14px}
@@ -58,7 +59,8 @@ li.done .dot{background:var(--accent)}
 li.now .dot{background:var(--primary);box-shadow:0 0 0 4px #f7dfe9}
 .ms .t{font-size:13.5px;font-weight:600}
 .ms .d{font-size:12.5px;color:var(--muted)}
-.ms .r{margin-inline-start:auto;font-size:12px;color:var(--muted);white-space:nowrap;padding-inline-start:8px}
+.ms .r{margin-inline-start:auto;font-size:12px;color:var(--muted);white-space:nowrap;padding-inline-start:8px;flex:0 0 auto}
+.ms .d.date{color:#a09aa6;font-size:12px}
 .disc{margin-top:16px;background:#fff;border:1px solid var(--line);border-inline-start:4px solid var(--accent);border-radius:14px;padding:12px 14px;font-size:12.8px;color:#4a4150}
 .disc b{display:block;margin-bottom:4px;color:var(--ink);font-size:13px}
 footer{margin-top:18px;text-align:center;font-size:11.5px;color:#9b929f}
@@ -310,10 +312,10 @@ footer{margin-top:18px;text-align:center;font-size:11.5px;color:#9b929f}
     html += "</div>";
 
     html += '<div class="grid">';
-    html += '<div class="tile"><div class="k">عمر الحمل اليوم</div><div class="v">' + arWeeks(w) + " و" + arDays(d) + "</div></div>";
+    html += '<div class="tile wide"><div class="k">عمر الحمل اليوم</div><div class="v">' + arWeeks(w) + " و" + arDays(d) + "</div></div>";
     html += '<div class="tile"><div class="k">الثلث</div><div class="v">' + tri + "</div></div>";
     html += '<div class="tile"><div class="k">المتبقي على الموعد</div><div class="v">' + remainText + "</div></div>";
-    html += '<div class="tile"><div class="k">تاريخ التلقيح التقديري</div><div class="v">' + fmtShort(concDate) + "</div></div>";
+    html += '<div class="tile wide"><div class="k">تاريخ التلقيح التقديري</div><div class="v">' + fmtShort(concDate) + "</div></div>";
     html += "</div>";
 
     html += '<div class="bar" role="img" aria-label="تقدم الحمل ' + pctText + '"><span style="width:' + pct.toFixed(1) + '%"></span></div>';
@@ -325,20 +327,20 @@ footer{margin-top:18px;text-align:center;font-size:11.5px;color:#9b929f}
       var mDate = addDays(edd, m.off);
       var rel = diffDays(today, mDate);
       var cls = rel < 0 ? "done" : (rel === 0 ? "now" : "");
-      var right;
+      var status, dateLine;
       if (m.offEnd) {
         var mEnd = addDays(edd, m.offEnd);
-        right = fmtShort(mDate) + " – " + fmtShort(mEnd);
-        if (today >= mDate && today <= mEnd) cls = "now";
-        else if (today > mEnd) cls = "done";
-      } else if (rel > 0) {
-        right = "بعد " + arDays(rel);
-      } else if (rel === 0) {
-        right = "اليوم";
+        dateLine = fmtShort(mDate) + " – " + fmtShort(mEnd);
+        if (today >= mDate && today <= mEnd) { cls = "now"; status = "الآن"; }
+        else if (today > mEnd) { cls = "done"; status = "انقضى"; }
+        else { status = "بعد " + arDays(diffDays(today, mDate)); }
       } else {
-        right = "انقضى";
+        dateLine = fmtShort(mDate);
+        if (rel > 0) { status = "بعد " + arDays(rel); }
+        else if (rel === 0) { status = "اليوم"; }
+        else { status = "انقضى"; }
       }
-      html += '<li class="' + cls + '"><span class="dot"></span><div><div class="t">' + m.t + '</div><div class="d">' + m.d + '</div></div><div class="r">' + right + "</div></li>";
+      html += '<li class="' + cls + '"><span class="dot"></span><div><div class="t">' + m.t + '</div><div class="d">' + m.d + '</div><div class="d date">' + dateLine + '</div></div><div class="r">' + status + "</div></li>";
     }
     html += "</ul>";
 
